@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>LIPO3000 // Transfection Calculator</title>
+<title>BioCalc // Molecular Biology Protocol Calculators</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -28,25 +28,46 @@
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;min-height:100vh}
 .mono{font-family:'JetBrains Mono',monospace;font-feature-settings:"tnum","zero"}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
 
 header{
   border-bottom:1px solid var(--line);
-  padding:18px 28px;
-  display:flex;justify-content:space-between;align-items:baseline;
+  padding:16px 28px 0 28px;
   background:var(--panel);
 }
+.header-top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
 header h1{margin:0;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:17px;letter-spacing:0.12em;color:var(--text)}
 header h1 span{color:var(--accent)}
 header .sub{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text-faint);letter-spacing:0.18em;text-transform:uppercase}
 
-main{display:grid;grid-template-columns: 320px 1fr 440px;gap:0;min-height:calc(100vh - 60px)}
+/* Tab nav */
+.tabnav{display:flex;gap:2px;flex-wrap:wrap}
+.tabnav button{
+  background:transparent;border:none;border-bottom:2px solid transparent;
+  padding:10px 16px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.08em;
+  text-transform:uppercase;color:var(--text-dim);cursor:pointer;transition:all .12s;border-radius:0;
+}
+.tabnav button:hover{color:var(--accent)}
+.tabnav button.on{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+.tabnav button .tnum{color:var(--text-faint);margin-right:6px}
+
+.panel{display:none}
+.panel.on{display:block}
+
+main{display:grid;grid-template-columns: 320px 1fr 460px;gap:0;min-height:calc(100vh - 110px)}
 @media(max-width:1280px){main{grid-template-columns:1fr}}
 .col{padding:22px 24px;border-right:1px solid var(--line);background:var(--panel)}
 .col:last-child{border-right:none}
-.col.scroll{overflow-y:auto;max-height:calc(100vh - 60px)}
+.col.scroll{overflow-y:auto;max-height:calc(100vh - 110px)}
 .col h2{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:var(--text-dim);margin:0 0 14px 0;display:flex;align-items:center;gap:10px}
 .col h2::before{content:"";display:block;width:6px;height:6px;background:var(--accent);border-radius:50%}
 .col h2 .num{color:var(--text-faint);margin-right:4px}
+
+/* Single-column calculator layout (PCR, cleanup, extraction) */
+.calc{display:grid;grid-template-columns: 1fr 1fr;gap:0;min-height:calc(100vh - 110px)}
+@media(max-width:1000px){.calc{grid-template-columns:1fr}}
+.calc .col{border-right:1px solid var(--line)}
 
 label{display:block;font-size:11px;color:var(--text-dim);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:6px;font-family:'JetBrains Mono',monospace}
 select, input[type="text"], input[type="number"]{
@@ -59,6 +80,7 @@ select:focus,input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
 input[type="number"]{font-variant-numeric:tabular-nums}
 .field{margin-bottom:14px}
 .row{display:flex;gap:10px} .row > *{flex:1}
+.hint{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-faint);margin-top:4px;line-height:1.5}
 
 button{background:var(--panel);border:1px solid var(--line-2);color:var(--text);padding:7px 12px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;cursor:pointer;border-radius:4px;transition:all .12s}
 button:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,121,194,.04)}
@@ -182,6 +204,8 @@ button.danger:hover{border-color:var(--warn);color:var(--warn);background:rgba(1
 .warn-box{background:#fff7e6;border-left:3px solid var(--amber);padding:8px 10px;font-size:11px;color:var(--amber);font-family:'JetBrains Mono',monospace;margin:10px 0;border-radius:0 4px 4px 0}
 .warn-box.err{background:#fff1f1;border-left-color:var(--warn);color:var(--warn)}
 .footer-note{padding:12px 0;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-faint);letter-spacing:0.06em;line-height:1.6}
+.src{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-faint);line-height:1.6;margin-top:4px}
+.src b{color:var(--text-dim)}
 
 .toggle{display:flex;background:var(--bg-2);border:1px solid var(--line);border-radius:4px;padding:2px}
 .toggle button{flex:1;border:none;background:transparent;padding:6px 8px;color:var(--text-dim);text-transform:none;letter-spacing:0}
@@ -189,24 +213,74 @@ button.danger:hover{border-color:var(--warn);color:var(--warn);background:rgba(1
 
 .active-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;font-family:'JetBrains Mono',monospace;font-size:11px}
 .active-pill .pill-letter{width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+
+/* Generic protocol step list */
+.steps{counter-reset:step;display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.step{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.step:last-child{border-bottom:none}
+.step .n{counter-increment:step;width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;flex-shrink:0}
+.step .n::before{content:counter(step)}
+.step .body{font-size:13px;line-height:1.5}
+.step .body .v{font-family:'JetBrains Mono',monospace;color:var(--accent);font-weight:600}
+.step .body .cond{font-family:'JetBrains Mono',monospace;color:var(--accent-2);font-weight:600}
+.step .body .meta{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-faint);margin-top:3px}
+
+/* Thermocycler program */
+.cycler{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+.cyc-stage{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;padding:8px 10px;background:var(--panel-2);border:1px solid var(--line);border-radius:4px;font-family:'JetBrains Mono',monospace;font-size:12px}
+.cyc-stage .nm{color:var(--text-dim)}
+.cyc-stage .tt{color:var(--warn);font-weight:600}
+.cyc-stage .dur{color:var(--text);font-weight:500}
+.cyc-stage .rep{color:var(--accent);font-weight:600;font-size:11px}
+.cyc-stage.cycle-block{background:#eef6fb;border-color:#bfe0f0}
+.cyc-head{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-faint);letter-spacing:0.08em;padding:0 10px;margin-bottom:2px}
+
+table.vtab{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:11px;margin-top:6px}
+table.vtab th{text-align:right;color:var(--text-faint);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line);letter-spacing:0.05em;font-size:10px;text-transform:uppercase}
+table.vtab th:first-child{text-align:left}
+table.vtab td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+table.vtab td:first-child{text-align:left;color:var(--text-dim)}
+table.vtab tr.total td{font-weight:700;color:var(--text);border-top:2px solid var(--line-2);border-bottom:none}
+table.vtab td .hl{color:var(--accent);font-weight:600}
+
+.subtoggle{display:inline-flex;background:var(--bg-2);border:1px solid var(--line);border-radius:4px;padding:2px;margin-bottom:14px}
+.subtoggle button{border:none;background:transparent;padding:6px 12px;color:var(--text-dim);font-size:10px}
+.subtoggle button.on{background:var(--accent);color:#fff}
 </style>
 </head>
 <body>
 <header>
-  <h1>LIPO<span>3000</span> · TRANSFECTION CALC</h1>
-  <span class="sub">Thermo Fisher MAN0009872 · Rev C.0</span>
+  <div class="header-top">
+    <h1>BIO<span>CALC</span> · PROTOCOL CALCULATORS</h1>
+    <span class="sub">Bench-ready volumes · verify vs. your kit lot</span>
+  </div>
+  <nav class="tabnav" id="tabnav">
+    <button data-tab="transfection" class="on"><span class="tnum">01</span>Transfection</button>
+    <button data-tab="pcr"><span class="tnum">02</span>HiFi PCR</button>
+    <button data-tab="cleanup"><span class="tnum">03</span>PCR Cleanup</button>
+    <button data-tab="extract"><span class="tnum">04</span>DNA Extraction</button>
+  </nav>
 </header>
 
+<!-- ======================= 01 · TRANSFECTION ======================= -->
+<section class="panel on" id="panel-transfection">
 <main>
   <!-- LEFT: SETUP + PLASMID LIBRARY -->
   <section class="col scroll">
     <h2><span class="num">01</span>Setup</h2>
     <div class="field">
+      <label>Lipofection reagent</label>
+      <div class="toggle" id="reagentToggle">
+        <button data-reagent="lipo3000" class="on">Lipofectamine 3000</button>
+        <button data-reagent="lipo2000">Lipofectamine 2000</button>
+      </div>
+    </div>
+    <div class="field">
       <label>Culture vessel</label>
       <select id="vessel"></select>
     </div>
     <div class="field">
-      <label>Lipofectamine dose</label>
+      <label>Reagent dose</label>
       <div class="toggle" id="doseToggle">
         <button data-dose="both" class="on">Both (optimize)</button>
         <button data-dose="low">Low</button>
@@ -251,7 +325,7 @@ button.danger:hover{border-color:var(--warn);color:var(--warn);background:rgba(1
       </div>
       <div id="plate" class="plate"></div>
       <div class="footer-note" style="max-width:760px;text-align:center">
-        Pick a group on the right · click wells to assign · click again to unassign
+        Pick a condition on the right · click wells to assign · click again to unassign
       </div>
     </div>
   </section>
@@ -264,15 +338,263 @@ button.danger:hover{border-color:var(--warn);color:var(--warn);background:rgba(1
 
     <h2 style="margin-top:24px"><span class="num">06</span>Master mix recipe</h2>
     <div id="results"></div>
-    <div class="footer-note">
-      Volumes include per-well pipetting overage. DNA master tube feeds both Lipo doses 1:1 when optimizing.
-      P3000™ auto-scales with DNA mass (2 µL per µg DNA, per protocol).
-    </div>
+    <div class="footer-note" id="transfectNote"></div>
+    <div class="src" id="transfectSrc"></div>
   </section>
 </main>
+</section>
+
+<!-- ======================= 02 · HiFi PCR ======================= -->
+<section class="panel" id="panel-pcr">
+<div class="calc">
+  <section class="col scroll">
+    <h2><span class="num">01</span>Reaction setup</h2>
+    <div class="field">
+      <label>Protocol</label>
+      <input type="text" value="Phusion Plus PCR Master Mix (2X) · Thermo F631" disabled style="opacity:.7" />
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Number of reactions</label>
+        <input type="number" id="pcrN" value="10" min="1" step="1" />
+      </div>
+      <div class="field">
+        <label>Rxn volume (µL)</label>
+        <select id="pcrVol"><option>50</option><option>25</option><option>20</option></select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Pipetting overage (%)</label>
+      <input type="number" id="pcrOver" value="10" min="0" max="50" step="1" />
+    </div>
+
+    <h2 style="margin-top:20px"><span class="num">02</span>Primers</h2>
+    <div class="row">
+      <div class="field">
+        <label>Fwd stock (µM)</label>
+        <input type="number" id="pcrFwdStock" value="10" min="0.1" step="any" />
+      </div>
+      <div class="field">
+        <label>Rev stock (µM)</label>
+        <input type="number" id="pcrRevStock" value="10" min="0.1" step="any" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Final primer conc (µM each)</label>
+      <input type="number" id="pcrPrimerFinal" value="0.5" min="0.1" max="1" step="any" />
+      <div class="hint">Phusion recommended 0.5 µM; range 0.2–1 µM.</div>
+    </div>
+
+    <h2 style="margin-top:20px"><span class="num">03</span>Template</h2>
+    <div class="field">
+      <label>Template type</label>
+      <div class="toggle" id="pcrTemplToggle">
+        <button data-t="plasmid" class="on">Plasmid / simple</button>
+        <button data-t="genomic">Genomic</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>Amount per rxn (ng)</label>
+        <input type="number" id="pcrTemplAmt" value="1" min="0" step="any" />
+      </div>
+      <div class="field">
+        <label>Stock (ng/µL)</label>
+        <input type="number" id="pcrTemplStock" value="10" min="0.01" step="any" />
+      </div>
+    </div>
+    <div class="hint" id="pcrTemplHint"></div>
+
+    <h2 style="margin-top:20px"><span class="num">04</span>Cycling</h2>
+    <div class="row">
+      <div class="field">
+        <label>Amplicon (kb)</label>
+        <input type="number" id="pcrAmp" value="1.0" min="0.05" step="any" />
+      </div>
+      <div class="field">
+        <label>Lower primer Tm (°C)</label>
+        <input type="number" id="pcrTm" value="60" min="40" max="80" step="1" />
+      </div>
+    </div>
+    <div class="hint">Extension 72 °C at 15–30 s/kb (Phusion Plus). Anneal ≈ lower primer Tm + 3 °C; primers ≥ Tm 72 °C can use 2-step cycling.</div>
+  </section>
+
+  <section class="col scroll">
+    <h2><span class="num">05</span>Reaction mix</h2>
+    <div id="pcrOut"></div>
+    <h2 style="margin-top:22px"><span class="num">06</span>Thermocycler program</h2>
+    <div id="pcrCycler"></div>
+    <div class="src" id="pcrSrc"></div>
+  </section>
+</div>
+</section>
+
+<!-- ======================= 03 · PCR CLEANUP ======================= -->
+<section class="panel" id="panel-cleanup">
+<div class="calc">
+  <section class="col scroll">
+    <h2><span class="num">01</span>Sample</h2>
+    <div class="field">
+      <label>Kit</label>
+      <input type="text" value="GeneJET PCR Purification Kit · Thermo K0701" disabled style="opacity:.7" />
+    </div>
+    <div class="row">
+      <div class="field">
+        <label>No. of samples</label>
+        <input type="number" id="cuN" value="1" min="1" step="1" />
+      </div>
+      <div class="field">
+        <label>PCR volume each (µL)</label>
+        <input type="number" id="cuVol" value="50" min="1" step="any" />
+      </div>
+    </div>
+    <div class="field">
+      <label>Fragment size</label>
+      <div class="toggle" id="cuSizeToggle">
+        <button data-s="ge500" class="on">≥ 500 bp</button>
+        <button data-s="lt500">&lt; 500 bp</button>
+      </div>
+      <div class="hint">For fragments &lt; 500 bp, add isopropanol (1:1 of PCR volume) to improve recovery.</div>
+    </div>
+    <div class="field">
+      <label>Elution volume (µL)</label>
+      <input type="number" id="cuElute" value="50" min="10" max="50" step="any" />
+      <div class="hint">Elution Buffer 10 mM Tris-HCl pH 8.5 · range 10–50 µL; lower volume → higher concentration.</div>
+    </div>
+    <div class="field">
+      <label>Overage (%)</label>
+      <input type="number" id="cuOver" value="5" min="0" max="50" step="1" />
+    </div>
+  </section>
+  <section class="col scroll">
+    <h2><span class="num">02</span>Volumes</h2>
+    <div id="cuOut"></div>
+    <h2 style="margin-top:22px"><span class="num">03</span>Protocol</h2>
+    <div id="cuSteps"></div>
+    <div class="src" id="cuSrc"></div>
+  </section>
+</div>
+</section>
+
+<!-- ======================= 04 · DNA EXTRACTION ======================= -->
+<section class="panel" id="panel-extract">
+<div class="calc">
+  <section class="col scroll">
+    <h2><span class="num">01</span>Method</h2>
+    <div class="subtoggle" id="exMethodToggle">
+      <button data-m="purelink" class="on">PureLink Genomic Mini</button>
+      <button data-m="directlyse">NucleoType DirectLyse</button>
+    </div>
+
+    <!-- PureLink inputs -->
+    <div id="exPurelinkInputs">
+      <div class="field">
+        <label>Sample type</label>
+        <div class="toggle" id="exSampleToggle">
+          <button data-s="cells" class="on">Cultured cells</button>
+          <button data-s="tissue">Tissue</button>
+        </div>
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>No. of samples</label>
+          <input type="number" id="exN" value="1" min="1" step="1" />
+        </div>
+        <div class="field">
+          <label>Elution (µL)</label>
+          <input type="number" id="exElute" value="50" min="25" max="200" step="any" />
+        </div>
+      </div>
+      <div class="field">
+        <label>RNase A treatment</label>
+        <div class="toggle" id="exRnaseToggle">
+          <button data-r="yes" class="on">Include</button>
+          <button data-r="no">Omit</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Overage (%)</label>
+        <input type="number" id="exOver" value="5" min="0" max="50" step="1" />
+      </div>
+      <div class="hint" id="exSampleHint"></div>
+    </div>
+
+    <!-- DirectLyse inputs -->
+    <div id="exDirectInputs" style="display:none">
+      <div class="row">
+        <div class="field">
+          <label>No. of samples</label>
+          <input type="number" id="dlN" value="1" min="1" step="1" />
+        </div>
+        <div class="field">
+          <label>Overage (%)</label>
+          <input type="number" id="dlOver" value="10" min="0" max="50" step="1" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Lysis reagent per sample (µL)</label>
+        <input type="number" id="dlVol" value="100" min="1" step="any" />
+        <div class="hint">Working solution = Extraction Buffer XLR + Liquid Proteinase K. Set per your sample size (few cells → ~200 mg material). Confirm volume in the MN manual.</div>
+      </div>
+      <div class="field">
+        <label>Proteinase K ratio (µL PK / mL XLR)</label>
+        <input type="number" id="dlPkRatio" value="20" min="1" step="any" />
+        <div class="hint">Default placeholder — set to the ratio printed in your lot's manual.</div>
+      </div>
+      <div class="field">
+        <label>Lysate into PCR (µL per rxn)</label>
+        <input type="number" id="dlPcr" value="1" min="0.1" step="any" />
+        <div class="hint">Column-free crude lysate; use 1 µL/rxn as a starting point (optimize / dilute if inhibited).</div>
+      </div>
+    </div>
+  </section>
+  <section class="col scroll">
+    <h2><span class="num">02</span>Reagents</h2>
+    <div id="exOut"></div>
+    <h2 style="margin-top:22px"><span class="num">03</span>Protocol</h2>
+    <div id="exSteps"></div>
+    <div class="src" id="exSrc"></div>
+  </section>
+</div>
+</section>
 
 <script>
-/* Per-well delivery values from Thermo scaling table (MAN0009872) */
+/* ========================================================================
+   BioCalc — multi-protocol calculators
+   Reference values verified via manufacturer protocols (see per-tab Sources).
+   All volumes are starting points; verify against your kit lot's manual.
+   ======================================================================== */
+
+const $ = s=>document.querySelector(s);
+const $$ = s=>document.querySelectorAll(s);
+
+function fmt(n, d=2){
+  if(!isFinite(n)) return '—';
+  if(n===0) return '0';
+  if(Math.abs(n)>=1000) return n.toFixed(0);
+  if(Math.abs(n)>=100) return n.toFixed(1);
+  return n.toFixed(d);
+}
+function escAttr(s){return String(s||'').replace(/"/g,'&quot;')}
+function escHtml(s){return String(s||'').replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
+
+/* ---- Tab switching ---- */
+$$('#tabnav button').forEach(b=>{
+  b.addEventListener('click', ()=>{
+    $$('#tabnav button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    $$('.panel').forEach(p=>p.classList.remove('on'));
+    $('#panel-'+b.dataset.tab).classList.add('on');
+  });
+});
+
+/* ========================================================================
+   01 · TRANSFECTION (Lipofectamine 3000 / 2000)
+   Per-well delivery values: Lipofectamine 3000 Thermo MAN0009872 (Rev C.0)
+   scaled by surface-area factor. Lipofectamine 2000 reuses the same DNA/well
+   and complex volumes (current Thermo MAN0007824), with no P3000 and reagent
+   at 2–5 µL per µg DNA.
+   ======================================================================== */
 const VESSELS = {
   '96-well':{type:'grid',rows:8,cols:12,mf:0.17,dna_ng:100,lipoLow:0.15,lipoHigh:0.3,optiLipo:5,optiDna:10,sirna_pmol:3,sirna_lipo:0.3,growthMed:100,complex:10,wellPx:38,seed:'1-4 ×10⁴'},
   '48-well':{type:'grid',rows:6,cols:8, mf:0.50,dna_ng:250,lipoLow:0.37,lipoHigh:0.75,optiLipo:12.5,optiDna:25,sirna_pmol:7.5,sirna_lipo:0.75,growthMed:250,complex:25,wellPx:38,seed:'2-10 ×10⁴'},
@@ -285,9 +607,33 @@ const VESSELS = {
   'T175 flask':{type:'flask',mf:92.11,dna_ng:90000,lipoLow:69,lipoHigh:138,optiLipo:1750,optiDna:3500,sirna_pmol:1382,sirna_lipo:138,growthMed:35000,complex:3500,seed:'~5-12 ×10⁶'},
 };
 
+/* Reagent-specific behaviour */
+const REAGENTS = {
+  lipo3000:{
+    label:'Lipofectamine 3000',
+    hasP3000:true,
+    incubate:'10–15 min, RT',
+    // reagent volume per well from VESSELS table
+    lipoVol:(v,dose)=> dose==='low'?v.lipoLow:v.lipoHigh,
+    // separate Opti-MEM volumes for DNA tube vs lipo tube
+    optiDna:v=>v.optiDna, optiLipo:v=>v.optiLipo, lipoOptiReps:2,
+    src:'Thermo Fisher Lipofectamine™ 3000 protocol (MAN0009872, Rev C.0). P3000™ at 2 µL per µg DNA.',
+    note:'Volumes include per-well pipetting overage. DNA master tube feeds both Lipo doses 1:1 when optimizing. P3000™ auto-scales with DNA mass (2 µL/µg DNA).'
+  },
+  lipo2000:{
+    label:'Lipofectamine 2000',
+    hasP3000:false,
+    incubate:'5 min, RT',
+    // Lipofectamine 2000: 2–5 µL reagent per µg DNA (low–high)
+    lipoVol:(v,dose,dnaNg)=> (dnaNg/1000) * (dose==='low'?2:5),
+    optiDna:v=>v.optiDna, optiLipo:v=>v.optiDna, lipoOptiReps:1,
+    src:'Thermo Fisher Lipofectamine™ 2000 protocol (MAN0007824). No P3000; reagent 2–5 µL per µg DNA; dilute DNA and reagent separately in Opti-MEM, combine 1:1.',
+    note:'Lipofectamine 2000: dilute DNA and reagent separately in equal Opti-MEM, combine 1:1, incubate 5 min, add to cells. No P3000 reagent.'
+  }
+};
+
 const PALETTE = ['#0079c2','#00897b','#c8800a','#b83280','#7c3aed','#65a30d','#dc2626','#0e7490','#be185d','#a16207'];
 
-/* IDs */
 let _pid = 1, _gid = 1;
 function newPlasmid(name='New plasmid', stock=1000){ return { id:_pid++, name, stockNg:stock }; }
 function newGroup(idx=0, defaultPlasmidId=null){
@@ -306,7 +652,7 @@ function newGroup(idx=0, defaultPlasmidId=null){
 const state = (() => {
   const pA = newPlasmid('pCMV-EGFP', 1000);
   return {
-    vessel:'24-well', dose:'both', mode:'dna', overage:10,
+    reagent:'lipo3000', vessel:'24-well', dose:'both', mode:'dna', overage:10,
     plasmidLib: [ pA ],
     groups: [ newGroup(0, pA.id) ],
     activeGroupId: null,
@@ -314,7 +660,6 @@ const state = (() => {
 })();
 state.activeGroupId = state.groups[0].id;
 
-const $ = s=>document.querySelector(s);
 const vesselSel = $('#vessel'), plateEl = $('#plate'), groupsEl = $('#groups'), resultsEl = $('#results');
 const libListEl = $('#libList'), perWellRefEl = $('#perWellRef');
 const activeLetterEl = $('#activeLetter'), activeGroupNameEl = $('#activeGroupName');
@@ -324,11 +669,14 @@ Object.keys(VESSELS).forEach(k=>{ const o=document.createElement('option'); o.va
 vesselSel.value = state.vessel;
 vesselSel.addEventListener('change', e=>{ state.vessel=e.target.value; state.groups.forEach(g=>g.wells.clear()); render(); });
 
-document.querySelectorAll('#doseToggle button').forEach(b=>{
-  b.addEventListener('click', ()=>{ document.querySelectorAll('#doseToggle button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); state.dose=b.dataset.dose; renderResults(); });
+$$('#reagentToggle button').forEach(b=>{
+  b.addEventListener('click', ()=>{ $$('#reagentToggle button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); state.reagent=b.dataset.reagent; render(); });
 });
-document.querySelectorAll('#modeToggle button').forEach(b=>{
-  b.addEventListener('click', ()=>{ document.querySelectorAll('#modeToggle button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); state.mode=b.dataset.mode; render(); });
+$$('#doseToggle button').forEach(b=>{
+  b.addEventListener('click', ()=>{ $$('#doseToggle button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); state.dose=b.dataset.dose; renderResults(); });
+});
+$$('#modeToggle button').forEach(b=>{
+  b.addEventListener('click', ()=>{ $$('#modeToggle button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); state.mode=b.dataset.mode; render(); });
 });
 $('#overage').addEventListener('input', e=>{ state.overage=parseFloat(e.target.value)||0; renderResults(); });
 
@@ -355,19 +703,9 @@ $('#selAll').addEventListener('click', ()=>{
 });
 $('#selNone').addEventListener('click', ()=>{ state.groups.forEach(g=>g.wells.clear()); render(); });
 
-/* Helpers */
 function groupLetter(g){ const i=state.groups.indexOf(g); return i>=0 ? String.fromCharCode(65+i) : '?'; }
 function plasmidById(id){ return state.plasmidLib.find(p=>p.id===id); }
 function plasmidInUse(pid){ return state.groups.some(g=>g.plasmidRefs.some(r=>r.plasmidId===pid)); }
-function escAttr(s){return String(s||'').replace(/"/g,'&quot;')}
-function escHtml(s){return String(s||'').replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]))}
-function fmt(n, d=2){
-  if(!isFinite(n)) return '—';
-  if(n===0) return '0';
-  if(Math.abs(n)>=1000) return n.toFixed(0);
-  if(Math.abs(n)>=100) return n.toFixed(1);
-  return n.toFixed(d);
-}
 
 function render(){ renderLib(); renderPlate(); renderGroups(); renderResults(); renderPerWell(); updateActivePill(); }
 
@@ -381,22 +719,27 @@ function updateActivePill(){
 
 function renderPerWell(){
   const v = VESSELS[state.vessel];
+  const R = REAGENTS[state.reagent];
   if(state.mode==='dna'){
-    perWellRefEl.innerHTML =
-      `<div><span style="color:var(--text-dim)">DNA / well (default)</span> <span style="float:right">${v.dna_ng} ng</span></div>`+
-      `<div><span style="color:var(--text-dim)">P3000 / well</span> <span style="float:right">${(v.dna_ng/500).toFixed(2)} µL</span></div>`+
-      `<div><span style="color:var(--text-dim)">Lipo low / well</span> <span style="float:right;color:var(--accent)">${v.lipoLow} µL</span></div>`+
-      `<div><span style="color:var(--text-dim)">Lipo high / well</span> <span style="float:right;color:var(--accent)">${v.lipoHigh} µL</span></div>`+
-      `<div><span style="color:var(--text-dim)">Opti-MEM (lipo tube)</span> <span style="float:right">${v.optiLipo} µL ×2</span></div>`+
-      `<div><span style="color:var(--text-dim)">Opti-MEM (DNA tube)</span> <span style="float:right">${v.optiDna} µL</span></div>`+
+    const lipoLow = R.lipoVol(v,'low',v.dna_ng);
+    const lipoHigh = R.lipoVol(v,'high',v.dna_ng);
+    let html =
+      `<div><span style="color:var(--text-dim)">DNA / well (default)</span> <span style="float:right">${v.dna_ng} ng</span></div>`;
+    if(R.hasP3000) html += `<div><span style="color:var(--text-dim)">P3000 / well</span> <span style="float:right">${(v.dna_ng/500).toFixed(2)} µL</span></div>`;
+    html +=
+      `<div><span style="color:var(--text-dim)">Reagent low / well</span> <span style="float:right;color:var(--accent)">${fmt(lipoLow)} µL</span></div>`+
+      `<div><span style="color:var(--text-dim)">Reagent high / well</span> <span style="float:right;color:var(--accent)">${fmt(lipoHigh)} µL</span></div>`+
+      `<div><span style="color:var(--text-dim)">Opti-MEM (reagent tube)</span> <span style="float:right">${R.optiLipo(v)} µL${R.lipoOptiReps>1?' ×2':''}</span></div>`+
+      `<div><span style="color:var(--text-dim)">Opti-MEM (DNA tube)</span> <span style="float:right">${R.optiDna(v)} µL</span></div>`+
       `<div><span style="color:var(--text-dim)">Complex / well</span> <span style="float:right">${v.complex} µL</span></div>`+
       `<div><span style="color:var(--text-dim)">Growth medium / well</span> <span style="float:right">${v.growthMed} µL</span></div>`+
       `<div><span style="color:var(--text-dim)">Seed (adherent)</span> <span style="float:right;font-size:10px">${v.seed}</span></div>`;
+    perWellRefEl.innerHTML = html;
   } else {
     perWellRefEl.innerHTML =
       `<div><span style="color:var(--text-dim)">siRNA / well</span> <span style="float:right">${v.sirna_pmol} pmol</span></div>`+
-      `<div><span style="color:var(--text-dim)">Lipo3000 / well</span> <span style="float:right;color:var(--accent)">${v.sirna_lipo} µL</span></div>`+
-      `<div><span style="color:var(--text-dim)">Opti-MEM (lipo tube)</span> <span style="float:right">${v.optiLipo} µL</span></div>`+
+      `<div><span style="color:var(--text-dim)">Reagent / well</span> <span style="float:right;color:var(--accent)">${v.sirna_lipo} µL</span></div>`+
+      `<div><span style="color:var(--text-dim)">Opti-MEM (reagent tube)</span> <span style="float:right">${v.optiLipo} µL</span></div>`+
       `<div><span style="color:var(--text-dim)">Opti-MEM (siRNA tube)</span> <span style="float:right">${v.optiDna} µL</span></div>`+
       `<div style="color:var(--amber);margin-top:6px;font-size:10px">No P3000 for siRNA</div>`;
   }
@@ -494,7 +837,6 @@ function renderGroups(){
       state.activeGroupId=g.id; renderGroups(); updateActivePill();
     });
 
-    // header
     const head = document.createElement('div'); head.className='grp-header';
     const badge = document.createElement('div'); badge.className='letter-badge'; badge.style.background=g.color; badge.textContent=groupLetter(g);
     badge.addEventListener('click', e=>{ e.stopPropagation(); state.activeGroupId=g.id; renderGroups(); updateActivePill(); });
@@ -503,7 +845,6 @@ function renderGroups(){
     head.appendChild(badge); head.appendChild(name);
     card.appendChild(head);
 
-    // color picker
     const cp = document.createElement('div'); cp.className='color-picker';
     PALETTE.forEach(col=>{
       const s = document.createElement('div'); s.className='sw'+(col===g.color?' sel':''); s.style.background=col;
@@ -542,7 +883,6 @@ function renderGroups(){
       if(inp) inp.addEventListener('input', e=>{ g.customDnaNg=parseFloat(e.target.value)||0; renderResults(); });
       body.appendChild(dnaBox);
 
-      // Plasmid refs
       const refHead = document.createElement('div'); refHead.className='ref-head';
       refHead.innerHTML = `<span>Plasmid (from library)</span><span>Ratio</span><span></span>`;
       body.appendChild(refHead);
@@ -557,8 +897,8 @@ function renderGroups(){
           const row = document.createElement('div'); row.className='ref-row';
           const opts = state.plasmidLib.map(p=>{
             const sel = p.id===ref.plasmidId ? 'selected' : '';
-            const idx = state.plasmidLib.indexOf(p)+1;
-            return `<option value="${p.id}" ${sel}>P${idx} · ${escHtml(p.name)}</option>`;
+            const pidx = state.plasmidLib.indexOf(p)+1;
+            return `<option value="${p.id}" ${sel}>P${pidx} · ${escHtml(p.name)}</option>`;
           }).join('');
           row.innerHTML = `
             <select data-k="plasmidId">${opts || '<option>(empty)</option>'}</select>
@@ -584,7 +924,6 @@ function renderGroups(){
       body.appendChild(addRef);
 
     } else {
-      // siRNA
       const sf = document.createElement('div'); sf.style.marginTop='6px';
       sf.innerHTML = `
         <label style="font-size:10px">siRNA name</label>
@@ -598,12 +937,10 @@ function renderGroups(){
       body.appendChild(sf);
     }
 
-    // meta
     const meta = document.createElement('div'); meta.className='grp-meta';
     meta.innerHTML = `<span>Wells assigned:</span><b>${g.wells.size}</b>`;
     body.appendChild(meta);
 
-    // actions
     const actions = document.createElement('div'); actions.className='grp-actions';
     const clearBtn = document.createElement('button'); clearBtn.textContent='Clear wells';
     clearBtn.addEventListener('click', e=>{ e.stopPropagation(); g.wells.clear(); render(); });
@@ -626,6 +963,9 @@ function renderGroups(){
 function renderResults(){
   resultsEl.innerHTML='';
   const v = VESSELS[state.vessel];
+  const R = REAGENTS[state.reagent];
+  $('#transfectNote').textContent = R.note;
+  $('#transfectSrc').innerHTML = '<b>Source:</b> '+escHtml(R.src);
   const overage = 1 + (state.overage/100);
   const groupsWithWells = state.groups.filter(g=>g.wells.size>0);
 
@@ -637,9 +977,8 @@ function renderResults(){
   const doses = state.dose==='both' ? ['low','high'] : (state.dose==='low'?['low']:['high']);
   const doseCount = doses.length;
 
-  // Totals
   let totalLipo=0, totalP3000=0, totalOpti=0, totalSirnaVol=0;
-  const totalByPlasmid = {}; // plasmidId -> µL
+  const totalByPlasmid = {};
 
   groupsWithWells.forEach(g=>{
     const N = g.wells.size; const Neff = N * overage;
@@ -647,11 +986,11 @@ function renderResults(){
       const dnaPerWell = g.customDnaNg ?? v.dna_ng;
       const p3000PerWell = dnaPerWell / 500;
       doses.forEach(d=>{
-        totalLipo += Neff * (d==='low'?v.lipoLow:v.lipoHigh);
-        totalOpti += Neff * v.optiLipo;
+        totalLipo += Neff * R.lipoVol(v,d,dnaPerWell);
+        totalOpti += Neff * R.optiLipo(v);
       });
-      totalP3000 += Neff * p3000PerWell * doseCount;
-      totalOpti  += Neff * v.optiDna * doseCount;
+      if(R.hasP3000) totalP3000 += Neff * p3000PerWell * doseCount;
+      totalOpti  += Neff * R.optiDna(v) * doseCount;
 
       const validRefs = g.plasmidRefs.filter(r=>plasmidById(r.plasmidId) && r.ratio>0);
       const ratioSum = validRefs.reduce((a,r)=>a+r.ratio,0) || 1;
@@ -677,8 +1016,8 @@ function renderResults(){
       return `<div class="summary-row"><span class="lbl" style="padding-left:14px">↳ P${idx} ${escHtml(p?.name||'—')}</span><span class="val">${fmt(totalByPlasmid[pid])} µL</span></div>`;
     }).join('');
     summary.innerHTML = `
-      <div class="summary-row"><span class="lbl">Total Lipofectamine 3000</span><span class="val">${fmt(totalLipo)} µL</span></div>
-      <div class="summary-row"><span class="lbl">Total P3000™</span><span class="val">${fmt(totalP3000)} µL</span></div>
+      <div class="summary-row"><span class="lbl">Total ${escHtml(R.label)}</span><span class="val">${fmt(totalLipo)} µL</span></div>
+      ${ R.hasP3000 ? `<div class="summary-row"><span class="lbl">Total P3000™</span><span class="val">${fmt(totalP3000)} µL</span></div>` : '' }
       <div class="summary-row"><span class="lbl">Total DNA stock needed</span><span class="val"></span></div>
       ${dnaLines}
       <div class="summary-row"><span class="lbl">Total Opti-MEM</span><span class="val">${fmt(totalOpti)} µL</span></div>
@@ -686,7 +1025,7 @@ function renderResults(){
     `;
   } else {
     summary.innerHTML = `
-      <div class="summary-row"><span class="lbl">Total Lipofectamine 3000</span><span class="val">${fmt(totalLipo)} µL</span></div>
+      <div class="summary-row"><span class="lbl">Total ${escHtml(R.label)}</span><span class="val">${fmt(totalLipo)} µL</span></div>
       <div class="summary-row"><span class="lbl">Total siRNA stock</span><span class="val">${fmt(totalSirnaVol)} µL</span></div>
       <div class="summary-row"><span class="lbl">Total Opti-MEM</span><span class="val">${fmt(totalOpti)} µL</span></div>
       <div class="summary-row" style="border-top:1px solid var(--line);margin-top:6px;padding-top:8px"><span class="lbl">Overage applied</span><span class="val">+${state.overage}%</span></div>
@@ -694,7 +1033,6 @@ function renderResults(){
   }
   resultsEl.appendChild(summary);
 
-  // Per-group recipes
   groupsWithWells.forEach(g=>{
     const rEl = document.createElement('div'); rEl.className='recipe';
     const N = g.wells.size; const Neff = N * overage;
@@ -712,7 +1050,7 @@ function renderResults(){
       const p3000PerWell = dnaPerWell / 500;
       const validRefs = g.plasmidRefs.filter(r=>plasmidById(r.plasmidId) && r.ratio>0);
       const ratioSum = validRefs.reduce((a,r)=>a+r.ratio,0) || 1;
-      const optiDna = Neff * v.optiDna * doseCount;
+      const optiDna = Neff * R.optiDna(v) * doseCount;
       const p3000   = Neff * p3000PerWell * doseCount;
 
       const plasmidRows = validRefs.map(r=>{
@@ -724,7 +1062,7 @@ function renderResults(){
         return { lbl, vol };
       });
       const dnaVolSum = plasmidRows.reduce((a,r)=>a + (isFinite(r.vol)?r.vol:0), 0);
-      const totalDnaTube = optiDna + p3000 + dnaVolSum;
+      const totalDnaTube = optiDna + (R.hasP3000?p3000:0) + dnaVolSum;
       const dnaRowsHtml = plasmidRows.map(r=>`<div class="tube-row"><span class="key">${r.lbl}</span><span class="val hl">${fmt(r.vol)} µL</span></div>`).join('')
         || `<div class="tube-row"><span class="key" style="color:var(--warn)">No plasmid configured</span><span class="val"></span></div>`;
 
@@ -736,7 +1074,7 @@ function renderResults(){
           </div>
           <div class="tube-row"><span class="key">Opti-MEM</span><span class="val">${fmt(optiDna)} µL</span></div>
           ${dnaRowsHtml}
-          <div class="tube-row"><span class="key">P3000™ <span style="color:var(--text-faint)">(2 µL/µg DNA)</span></span><span class="val">${fmt(p3000)} µL</span></div>
+          ${ R.hasP3000 ? `<div class="tube-row"><span class="key">P3000™ <span style="color:var(--text-faint)">(2 µL/µg DNA)</span></span><span class="val">${fmt(p3000)} µL</span></div>` : '' }
         </div>
       `;
 
@@ -747,16 +1085,16 @@ function renderResults(){
       }
 
       doses.forEach(d=>{
-        const lipoVol = Neff * (d==='low'?v.lipoLow:v.lipoHigh);
-        const opti = Neff * v.optiLipo;
+        const lipoVol = Neff * R.lipoVol(v,d,dnaPerWell);
+        const opti = Neff * R.optiLipo(v);
         const total = lipoVol + opti;
         const label = d==='low'?'LOW':'HIGH';
-        const val = d==='low'?v.lipoLow:v.lipoHigh;
+        const valPerWell = R.lipoVol(v,d,dnaPerWell);
         inner += `
           <div class="tube">
-            <div class="tube-label">Lipo tube · ${label} (${val} µL/well) <span class="total">total ≈ ${fmt(total)} µL</span></div>
+            <div class="tube-label">Reagent tube · ${label} (${fmt(valPerWell)} µL/well) <span class="total">total ≈ ${fmt(total)} µL</span></div>
             <div class="tube-row"><span class="key">Opti-MEM</span><span class="val">${fmt(opti)} µL</span></div>
-            <div class="tube-row"><span class="key">Lipofectamine 3000</span><span class="val hl">${fmt(lipoVol)} µL</span></div>
+            <div class="tube-row"><span class="key">${escHtml(R.label)}</span><span class="val hl">${fmt(lipoVol)} µL</span></div>
           </div>
         `;
       });
@@ -764,8 +1102,8 @@ function renderResults(){
       inner += `
         <div class="tube" style="background:var(--bg-2)">
           <div class="tube-label" style="color:var(--accent-2)">Combine & add to cells</div>
-          <div class="tube-row"><span class="key">Mix DNA tube 1:1 with each Lipo tube</span><span class="val"></span></div>
-          <div class="tube-row"><span class="key">Incubate</span><span class="val">10–15 min, RT</span></div>
+          <div class="tube-row"><span class="key">Mix DNA tube 1:1 with each reagent tube</span><span class="val"></span></div>
+          <div class="tube-row"><span class="key">Incubate</span><span class="val">${R.incubate}</span></div>
           <div class="tube-row"><span class="key">Add per well</span><span class="val hl">${v.complex} µL complex</span></div>
           <div class="tube-row"><span class="key">Cell medium per well</span><span class="val">${v.growthMed} µL</span></div>
         </div>
@@ -782,15 +1120,15 @@ function renderResults(){
           <div class="tube-row"><span class="key">${escHtml(g.sirnaName)} (${g.sirnaStockUM} µM → ${fmt(Neff*v.sirna_pmol,0)} pmol)</span><span class="val hl">${fmt(sirnaVol)} µL</span></div>
         </div>
         <div class="tube">
-          <div class="tube-label">Lipo tube (${v.sirna_lipo} µL/well) <span class="total">total ≈ ${fmt(lipoVol+optiLipo)} µL</span></div>
+          <div class="tube-label">Reagent tube (${v.sirna_lipo} µL/well) <span class="total">total ≈ ${fmt(lipoVol+optiLipo)} µL</span></div>
           <div class="tube-row"><span class="key">Opti-MEM</span><span class="val">${fmt(optiLipo)} µL</span></div>
-          <div class="tube-row"><span class="key">Lipofectamine 3000</span><span class="val hl">${fmt(lipoVol)} µL</span></div>
+          <div class="tube-row"><span class="key">${escHtml(R.label)}</span><span class="val hl">${fmt(lipoVol)} µL</span></div>
         </div>
         <div class="warn-box">siRNA mode: P3000 is NOT added (per protocol).</div>
         <div class="tube" style="background:var(--bg-2)">
           <div class="tube-label" style="color:var(--accent-2)">Combine & add to cells</div>
-          <div class="tube-row"><span class="key">Mix siRNA tube 1:1 with Lipo tube</span><span class="val"></span></div>
-          <div class="tube-row"><span class="key">Incubate</span><span class="val">10–15 min, RT</span></div>
+          <div class="tube-row"><span class="key">Mix siRNA tube 1:1 with reagent tube</span><span class="val"></span></div>
+          <div class="tube-row"><span class="key">Incubate</span><span class="val">${R.incubate}</span></div>
           <div class="tube-row"><span class="key">Add per well</span><span class="val hl">${v.complex} µL complex</span></div>
         </div>
       `;
@@ -801,6 +1139,276 @@ function renderResults(){
 }
 
 render();
+
+/* ========================================================================
+   02 · HiFi PCR — Phusion Plus PCR Master Mix (2X), Thermo F631
+   Refs: Thermo Phusion Plus PCR protocol + Phusion HF optimization guidance.
+   ======================================================================== */
+const pcrState = { n:10, vol:50, over:10, fwdStock:10, revStock:10, primerFinal:0.5,
+  templType:'plasmid', templAmt:1, templStock:10, amp:1.0, tm:60 };
+
+function bindNum(id, key, obj, cb){ $(id).addEventListener('input', e=>{ obj[key]=parseFloat(e.target.value)||0; cb(); }); }
+bindNum('#pcrN','n',pcrState,renderPCR);
+$('#pcrVol').addEventListener('change', e=>{ pcrState.vol=parseFloat(e.target.value); renderPCR(); });
+bindNum('#pcrOver','over',pcrState,renderPCR);
+bindNum('#pcrFwdStock','fwdStock',pcrState,renderPCR);
+bindNum('#pcrRevStock','revStock',pcrState,renderPCR);
+bindNum('#pcrPrimerFinal','primerFinal',pcrState,renderPCR);
+bindNum('#pcrTemplAmt','templAmt',pcrState,renderPCR);
+bindNum('#pcrTemplStock','templStock',pcrState,renderPCR);
+bindNum('#pcrAmp','amp',pcrState,renderPCR);
+bindNum('#pcrTm','tm',pcrState,renderPCR);
+$$('#pcrTemplToggle button').forEach(b=>{
+  b.addEventListener('click', ()=>{ $$('#pcrTemplToggle button').forEach(x=>x.classList.remove('on')); b.classList.add('on');
+    pcrState.templType=b.dataset.t;
+    // snap default amount to typical value
+    $('#pcrTemplAmt').value = pcrState.templType==='genomic' ? 50 : 1;
+    pcrState.templAmt = pcrState.templType==='genomic' ? 50 : 1;
+    renderPCR(); });
+});
+
+function secToClock(s){
+  if(s<60) return s+' s';
+  const m=Math.floor(s/60), r=s%60;
+  return r? `${m}:${String(r).padStart(2,'0')} min` : `${m} min`;
+}
+
+function renderPCR(){
+  const s = pcrState;
+  const over = 1 + (s.over/100);
+  const Neff = s.n * over;
+  const vol = s.vol;
+  const mmVol = vol/2;                                  // 2X master mix → half reaction volume
+  const fwdVol = s.fwdStock>0 ? s.primerFinal*vol/s.fwdStock : NaN;
+  const revVol = s.revStock>0 ? s.primerFinal*vol/s.revStock : NaN;
+  const templVol = s.templStock>0 ? s.templAmt/s.templStock : NaN;
+  const water = vol - mmVol - (isFinite(fwdVol)?fwdVol:0) - (isFinite(revVol)?revVol:0) - (isFinite(templVol)?templVol:0);
+
+  $('#pcrTemplHint').innerHTML = s.templType==='genomic'
+    ? 'Genomic DNA: 5–100 ng per 50 µL reaction (range 0.1–250 ng). Use 30–35 cycles.'
+    : 'Plasmid / simple template: 0.01–10 ng per 50 µL reaction. Use 25–30 cycles.';
+
+  const mkRow=(name, per, isMaster, hl)=>{
+    const masterVal = isMaster ? fmt(per*Neff) : '—';
+    return `<tr><td>${name}</td><td>${isFinite(per)?('<span'+(hl?' class="hl"':'')+'>'+fmt(per)+'</span>'):'—'}</td><td>${masterVal}</td></tr>`;
+  };
+
+  let warn='';
+  if(water<0) warn = `<div class="warn-box err">Component volumes exceed reaction volume by ${fmt(-water)} µL. Lower primer/template volume or use more concentrated stocks.</div>`;
+  else if(templVol>vol*0.2) warn = `<div class="warn-box">Template volume (${fmt(templVol)} µL) is large; use a more concentrated template stock.</div>`;
+
+  $('#pcrOut').innerHTML = `
+    <table class="vtab">
+      <thead><tr><th>Component</th><th>1 rxn (µL)</th><th>Master ×${fmt(Neff,1)} (µL)</th></tr></thead>
+      <tbody>
+        ${mkRow('2× Phusion Plus Master Mix', mmVol, true)}
+        ${mkRow(`Fwd primer (${s.primerFinal} µM)`, fwdVol, true, true)}
+        ${mkRow(`Rev primer (${s.primerFinal} µM)`, revVol, true, true)}
+        ${mkRow(`Template (${s.templAmt} ng)`, templVol, false)}
+        ${mkRow('Nuclease-free water', water, true)}
+        <tr class="total"><td>Total</td><td>${fmt(vol)}</td><td>${fmt((mmVol+(isFinite(fwdVol)?fwdVol:0)+(isFinite(revVol)?revVol:0)+Math.max(water,0))*Neff)}</td></tr>
+      </tbody>
+    </table>
+    <div class="hint" style="margin-top:8px">Master-mix columns (2× MM, primers, water) scale by reactions × overage; add template to each tube individually. Template row is per-reaction.</div>
+    ${warn}
+  `;
+
+  // Cycling
+  const sPerKb = 20;                  // Phusion Plus 15–30 s/kb; use 20 s/kb
+  let extSec = Math.max(10, Math.ceil(s.amp * sPerKb));
+  const anneal = Math.round(s.tm + 3);
+  const twoStep = s.tm >= 69;
+  const cycles = s.templType==='genomic' ? '30–35' : '25–30';
+
+  const stage=(nm,tt,dur,rep,block)=>`<div class="cyc-stage${block?' cycle-block':''}"><span class="nm">${nm}</span><span class="tt">${tt}</span><span class="dur">${dur}</span><span class="rep">${rep||''}</span></div>`;
+
+  let cyc = `<div class="cyc-head"><span>Stage</span><span>Temp</span><span>Time</span><span>×</span></div><div class="cycler">`;
+  cyc += stage('Initial denaturation','98 °C','30 s','1×');
+  if(twoStep){
+    cyc += stage('Denaturation','98 °C','5–10 s','', true);
+    cyc += stage('Anneal + extend','72 °C', secToClock(extSec), cycles+'×', true);
+  } else {
+    cyc += stage('Denaturation','98 °C','5–10 s','', true);
+    cyc += stage('Annealing',anneal+' °C','10–30 s','', true);
+    cyc += stage('Extension','72 °C', secToClock(extSec), cycles+'×', true);
+  }
+  cyc += stage('Final extension','72 °C','5 min','1×');
+  cyc += stage('Hold','4–10 °C','∞','');
+  cyc += `</div>`;
+  cyc += `<div class="hint" style="margin-top:8px">Extension at 20 s/kb → <b>${secToClock(extSec)}</b> for ${s.amp} kb. Anneal ≈ lower primer Tm + 3 °C = <b>${anneal} °C</b>${twoStep?' — Tm ≥ 69 °C, 2-step cycling shown (anneal/extend combined at 72 °C)':''}. Hot-start: set up at RT.</div>`;
+  $('#pcrCycler').innerHTML = cyc;
+
+  $('#pcrSrc').innerHTML = '<b>Source:</b> Thermo Scientific Phusion™ Plus PCR Master Mix (F631), Phusion Plus PCR protocol; primer/template guidance per Thermo & NEB Phusion optimization notes. Extension 15–30 s/kb, 98 °C initial denaturation 30 s, final extension 72 °C 5 min.';
+}
+renderPCR();
+
+/* ========================================================================
+   03 · PCR CLEANUP — GeneJET PCR Purification Kit, Thermo K0701
+   Refs: Thermo GeneJET PCR Purification user guide (MAN0012662).
+   ======================================================================== */
+const cuState = { n:1, vol:50, size:'ge500', elute:50, over:5 };
+bindNum('#cuN','n',cuState,renderCleanup);
+bindNum('#cuVol','vol',cuState,renderCleanup);
+bindNum('#cuElute','elute',cuState,renderCleanup);
+bindNum('#cuOver','over',cuState,renderCleanup);
+$$('#cuSizeToggle button').forEach(b=>{
+  b.addEventListener('click', ()=>{ $$('#cuSizeToggle button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); cuState.size=b.dataset.s; renderCleanup(); });
+});
+
+function renderCleanup(){
+  const s = cuState;
+  const over = 1 + (s.over/100);
+  const bindBuf = s.vol;                       // 1:1 Binding Buffer
+  const iso = s.size==='lt500' ? s.vol : 0;    // isopropanol 1:1 of PCR vol for <500 bp
+  const loadVol = s.vol + bindBuf + iso;
+  const loadSpins = Math.ceil(loadVol/800);
+  const wash = 700;
+  const perN = x=>fmt(x*s.n*over);
+
+  $('#cuOut').innerHTML = `
+    <table class="vtab">
+      <thead><tr><th>Reagent / step</th><th>1 sample (µL)</th><th>×${s.n} +${s.over}%</th></tr></thead>
+      <tbody>
+        <tr><td>Completed PCR sample</td><td>${fmt(s.vol)}</td><td>${perN(s.vol)}</td></tr>
+        <tr><td>Binding Buffer (1:1)</td><td><span class="hl">${fmt(bindBuf)}</span></td><td>${perN(bindBuf)}</td></tr>
+        ${iso?`<tr><td>Isopropanol (&lt;500 bp)</td><td><span class="hl">${fmt(iso)}</span></td><td>${perN(iso)}</td></tr>`:''}
+        <tr><td>→ Load onto column (${loadSpins} spin${loadSpins>1?'s':''})</td><td>${fmt(loadVol)}</td><td>—</td></tr>
+        <tr><td>Wash Buffer (×1)</td><td><span class="hl">${fmt(wash)}</span></td><td>${perN(wash)}</td></tr>
+        <tr><td>Elution Buffer</td><td><span class="hl">${fmt(s.elute)}</span></td><td>${perN(s.elute)}</td></tr>
+      </tbody>
+    </table>
+    <div class="hint" style="margin-top:8px">Binding + Wash Buffers are concentrates — add ethanol (96–100%) before first use per label. Max PCR input 100 µL/column; column binds 25 bp–20 kb.</div>
+    ${ s.vol>100 ? '<div class="warn-box">PCR volume &gt; 100 µL exceeds the recommended per-column input; split across columns or scale down.</div>' : '' }
+  `;
+
+  $('#cuSteps').innerHTML = `
+    <div class="steps">
+      <div class="step"><span class="n"></span><div class="body">Add <span class="v">${fmt(bindBuf)} µL</span> Binding Buffer to <span class="v">${fmt(s.vol)} µL</span> completed PCR mixture (1:1). Mix; check that the color stays yellow.</div></div>
+      ${ iso ? `<div class="step"><span class="n"></span><div class="body">Fragment &lt; 500 bp: add <span class="v">${fmt(iso)} µL</span> isopropanol (1:1 of PCR volume). Mix.</div></div>` : '' }
+      <div class="step"><span class="n"></span><div class="body">Transfer up to 800 µL to the GeneJET column in a collection tube. <span class="cond">Spin 30–60 s, ≥12,000 × g.</span> Discard flow-through.<span class="meta">${loadSpins>1?`Load volume ${fmt(loadVol)} µL → repeat for ${loadSpins} loads.`:`Load volume ${fmt(loadVol)} µL.`}</span></div></div>
+      <div class="step"><span class="n"></span><div class="body">Add <span class="v">700 µL</span> Wash Buffer (with ethanol). <span class="cond">Spin 30–60 s, ≥12,000 × g.</span> Discard flow-through.</div></div>
+      <div class="step"><span class="n"></span><div class="body">Spin the empty column <span class="cond">1 min</span> to remove residual Wash Buffer / ethanol.</div></div>
+      <div class="step"><span class="n"></span><div class="body">Place column in a clean 1.5 mL tube. Add <span class="v">${fmt(s.elute)} µL</span> Elution Buffer to the membrane center. Incubate <span class="cond">1 min, RT</span>, then <span class="cond">spin 1 min</span>. Store purified DNA at −20 °C.</div></div>
+    </div>
+  `;
+  $('#cuSrc').innerHTML = '<b>Source:</b> Thermo Scientific GeneJET™ PCR Purification Kit (K0701), user guide MAN0012662. Binding Buffer 1:1; isopropanol 1:1 for fragments &lt; 500 bp; 700 µL Wash Buffer; elution 10–50 µL (10 mM Tris-HCl pH 8.5).';
+}
+renderCleanup();
+
+/* ========================================================================
+   04 · DNA EXTRACTION
+   A) PureLink Genomic DNA Mini Kit, Thermo K182001 (MAN0000601)
+   B) MACHEREY-NAGEL NucleoType DirectLyse Reagent (direct PCR/qPCR)
+   ======================================================================== */
+const exState = { method:'purelink', sample:'cells', n:1, elute:50, rnase:'yes', over:5,
+  dlN:1, dlOver:10, dlVol:100, dlPkRatio:20, dlPcr:1 };
+
+$$('#exMethodToggle button').forEach(b=>{
+  b.addEventListener('click', ()=>{ $$('#exMethodToggle button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); exState.method=b.dataset.m;
+    $('#exPurelinkInputs').style.display = exState.method==='purelink'?'block':'none';
+    $('#exDirectInputs').style.display = exState.method==='directlyse'?'block':'none';
+    renderExtract(); });
+});
+$$('#exSampleToggle button').forEach(b=>{
+  b.addEventListener('click', ()=>{ $$('#exSampleToggle button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); exState.sample=b.dataset.s; renderExtract(); });
+});
+$$('#exRnaseToggle button').forEach(b=>{
+  b.addEventListener('click', ()=>{ $$('#exRnaseToggle button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); exState.rnase=b.dataset.r; renderExtract(); });
+});
+bindNum('#exN','n',exState,renderExtract);
+bindNum('#exElute','elute',exState,renderExtract);
+bindNum('#exOver','over',exState,renderExtract);
+bindNum('#dlN','dlN',exState,renderExtract);
+bindNum('#dlOver','dlOver',exState,renderExtract);
+bindNum('#dlVol','dlVol',exState,renderExtract);
+bindNum('#dlPkRatio','dlPkRatio',exState,renderExtract);
+bindNum('#dlPcr','dlPcr',exState,renderExtract);
+
+function renderExtract(){
+  if(exState.method==='purelink') renderPureLink(); else renderDirectLyse();
+}
+
+function renderPureLink(){
+  const s = exState;
+  const over = 1 + (s.over/100);
+  const isCells = s.sample==='cells';
+  const digBuf = 180, pk = 20, rnaseV = 20, lysis = 200, etoh = 200, w1 = 500, w2 = 500;
+  const perN = x=>fmt(x*s.n*over);
+
+  $('#exSampleHint').innerHTML = isCells
+    ? 'Harvest up to 5 × 10⁶ cultured mammalian cells; pellet before lysis.'
+    : 'Up to 25 mg animal tissue (≤ 10 mg spleen); digest at 55 °C until lysed (often overnight).';
+
+  $('#exOut').innerHTML = `
+    <table class="vtab">
+      <thead><tr><th>Reagent</th><th>1 prep (µL)</th><th>×${s.n} +${s.over}%</th></tr></thead>
+      <tbody>
+        <tr><td>Genomic Digestion Buffer</td><td><span class="hl">${digBuf}</span></td><td>${perN(digBuf)}</td></tr>
+        <tr><td>Proteinase K (20 mg/mL)</td><td><span class="hl">${pk}</span></td><td>${perN(pk)}</td></tr>
+        ${ s.rnase==='yes' ? `<tr><td>RNase A (20 mg/mL)</td><td><span class="hl">${rnaseV}</span></td><td>${perN(rnaseV)}</td></tr>` : '' }
+        <tr><td>Lysis/Binding Buffer</td><td><span class="hl">${lysis}</span></td><td>${perN(lysis)}</td></tr>
+        <tr><td>Ethanol (96–100%)</td><td><span class="hl">${etoh}</span></td><td>${perN(etoh)}</td></tr>
+        <tr><td>Wash Buffer 1</td><td>${w1}</td><td>${perN(w1)}</td></tr>
+        <tr><td>Wash Buffer 2 (+EtOH)</td><td>${w2}</td><td>${perN(w2)}</td></tr>
+        <tr><td>Elution Buffer</td><td><span class="hl">${fmt(s.elute)}</span></td><td>${perN(s.elute)}</td></tr>
+      </tbody>
+    </table>
+    <div class="hint" style="margin-top:8px">Wash Buffers 1 & 2 are concentrates — add ethanol before first use per label. Elution 25–200 µL (pre-warm to 55 °C for higher yield).</div>
+  `;
+
+  const lyseLine = isCells
+    ? `Resuspend the cell pellet (≤ 5 × 10⁶ cells) in <span class="v">${digBuf} µL</span> Genomic Digestion Buffer.`
+    : `Place ≤ 25 mg tissue in <span class="v">${digBuf} µL</span> Genomic Digestion Buffer; mince if needed.`;
+  const lyseCond = isCells
+    ? `<span class="cond">55 °C, until lysis complete</span> (occasional vortexing)`
+    : `<span class="cond">55 °C, overnight</span> until fully lysed`;
+
+  $('#exSteps').innerHTML = `
+    <div class="steps">
+      <div class="step"><span class="n"></span><div class="body">${lyseLine} Add <span class="v">${pk} µL</span> Proteinase K; vortex. Incubate ${lyseCond}.</div></div>
+      ${ s.rnase==='yes' ? `<div class="step"><span class="n"></span><div class="body">Add <span class="v">${rnaseV} µL</span> RNase A; mix; incubate <span class="cond">2 min, RT</span>.</div></div>` : '' }
+      <div class="step"><span class="n"></span><div class="body">Add <span class="v">${lysis} µL</span> Lysis/Binding Buffer; vortex to homogeneity.</div></div>
+      <div class="step"><span class="n"></span><div class="body">Add <span class="v">${etoh} µL</span> ethanol (96–100%); vortex 5 s (lysate becomes homogeneous).</div></div>
+      <div class="step"><span class="n"></span><div class="body">Load lysate onto the PureLink spin column. <span class="cond">Spin 1 min, 10,000 × g.</span> Discard flow-through.</div></div>
+      <div class="step"><span class="n"></span><div class="body">Wash: <span class="v">${w1} µL</span> Wash Buffer 1. <span class="cond">Spin 1 min, 10,000 × g.</span> Move column to a new collection tube.</div></div>
+      <div class="step"><span class="n"></span><div class="body">Wash: <span class="v">${w2} µL</span> Wash Buffer 2 (with ethanol). <span class="cond">Spin 3 min, max speed (≥ 12,000 × g).</span> Discard tube.</div></div>
+      <div class="step"><span class="n"></span><div class="body">Place column in a clean tube. Add <span class="v">${fmt(s.elute)} µL</span> Genomic Elution Buffer; incubate <span class="cond">1 min, RT</span>; <span class="cond">spin 1 min, max speed</span>. Repeat elution for higher total yield if needed.</div></div>
+    </div>
+  `;
+  $('#exSrc').innerHTML = '<b>Source:</b> Invitrogen PureLink™ Genomic DNA Mini Kit (K182001), manual MAN0000601. Cultured cells: 180 µL Digestion Buffer + 20 µL Proteinase K, 200 µL Lysis/Binding Buffer, 200 µL ethanol, Wash 1 & 2, elution 25–200 µL.';
+}
+
+function renderDirectLyse(){
+  const s = exState;
+  const over = 1 + (s.dlOver/100);
+  const totalLysisMl = (s.dlVol * s.dlN * over)/1000;
+  const pkVol = totalLysisMl * s.dlPkRatio;   // µL PK per total mL of XLR working solution
+  const perN = x=>fmt(x*s.dlN*over);
+
+  $('#exOut').innerHTML = `
+    <table class="vtab">
+      <thead><tr><th>Component</th><th>1 sample</th><th>×${s.dlN} +${s.dlOver}%</th></tr></thead>
+      <tbody>
+        <tr><td>Working lysis solution</td><td><span class="hl">${fmt(s.dlVol)} µL</span></td><td>${perN(s.dlVol)} µL</td></tr>
+        <tr><td>↳ Extraction Buffer XLR</td><td>${fmt(s.dlVol)} µL</td><td>${fmt(totalLysisMl*1000)} µL</td></tr>
+        <tr><td>↳ Liquid Proteinase K</td><td>≈ ${fmt(s.dlVol/1000*s.dlPkRatio,2)} µL</td><td>${fmt(pkVol)} µL</td></tr>
+        <tr><td>Lysate into PCR / rxn</td><td><span class="hl">${fmt(s.dlPcr)} µL</span></td><td>—</td></tr>
+      </tbody>
+    </table>
+    <div class="warn-box">Default volumes are placeholders. Set the lysis volume, Proteinase K ratio, and lysate-into-PCR to the exact figures in your NucleoType DirectLyse lot manual before running.</div>
+  `;
+
+  $('#exSteps').innerHTML = `
+    <div class="steps">
+      <div class="step"><span class="n"></span><div class="body">Prepare working lysis solution: Extraction Buffer XLR + Liquid Proteinase K at the manual's ratio. For ${s.dlN} sample${s.dlN>1?'s':''} (+${s.dlOver}%): <span class="v">${fmt(totalLysisMl*1000)} µL</span> XLR + <span class="v">${fmt(pkVol)} µL</span> Proteinase K.</div></div>
+      <div class="step"><span class="n"></span><div class="body">Add sample (few cells up to ≈ 200 mg material) to <span class="v">${fmt(s.dlVol)} µL</span> working solution per sample.</div></div>
+      <div class="step"><span class="n"></span><div class="body">Incubate to lyse and release DNA. <span class="cond">Follow the manual's temperature/time</span> (direct-lysis workflows typically use a short Proteinase K digestion then a heat-inactivation step).<span class="meta">Total prep time ≈ 10–15 min; column-free.</span></div></div>
+      <div class="step"><span class="n"></span><div class="body">Heat-inactivate Proteinase K per the manual, then add <span class="v">${fmt(s.dlPcr)} µL</span> crude lysate directly to each PCR / qPCR reaction. Dilute lysate if amplification is inhibited.</div></div>
+    </div>
+  `;
+  $('#exSrc').innerHTML = '<b>Source:</b> MACHEREY-NAGEL NucleoType DirectLyse Reagent — lysis reagent for direct PCR / qPCR (kit: Extraction Buffer XLR 60 mL + Liquid Proteinase K 1250 µL; few cells–~200 mg sample; ~10–15 min; column-free). Exact lysis volumes, temperature/time and lysate-per-PCR vary by sample — confirm in the current user manual (Rev. 02, Jan 2025).';
+}
+renderExtract();
 </script>
 </body>
 </html>
